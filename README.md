@@ -6,6 +6,9 @@ Call to Worship picture for each Sunday, finds the lyric video for each song,
 and saves one playlist per Sunday. It works on this computer only and never
 uses the internet.
 
+The `SheetMaker` folder holds **FCC Sheet Maker**, a separate portable program for typing up
+the monthly sheet in the first place. See [SheetMaker/README.md](SheetMaker/README.md).
+
 ## How to use it
 
 1. **Open the sheet.** Click **Open sheet...** and choose the month's `.docx`
