@@ -29,7 +29,9 @@ public sealed class MainForm : Form
     private readonly TextBox _other = Box(3);
     private readonly TextBox _ctw = Box(12);
     private readonly Label _adventLabel = FieldLabel("Advent Candle:");
+    private readonly Label _adventHint = HintLabel("");
 
+    private readonly ToolTip _tips = new() { AutoPopDelay = 15000, InitialDelay = 400 };
     private readonly Panel _editor = new() { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(10) };
 
     public MainForm()
@@ -54,11 +56,21 @@ public sealed class MainForm : Form
         top.Controls.Add(_month);
         top.Controls.Add(new Label { Text = "Year:", AutoSize = true, Margin = new Padding(12, 8, 3, 0) });
         top.Controls.Add(_year);
-        top.Controls.Add(Button("Start this month", (_, _) => StartMonth()));
-        top.Controls.Add(Button("Open a sheet...", (_, _) => OpenSheet()));
+        var start = Button("Start this month", (_, _) => StartMonth());
+        _tips.SetToolTip(start, "Lists every Sunday of the month you picked, plus Christmas Eve, Maundy Thursday and Good Friday when they fall in it.");
+        top.Controls.Add(start);
+        var open = Button("Open a sheet...", (_, _) => OpenSheet());
+        _tips.SetToolTip(open, "Open a sheet you saved before, or an older hand-made one, to finish it or make changes.");
+        top.Controls.Add(open);
         var save = Button("Save Word sheet...", (_, _) => SaveSheet());
         save.Font = new Font(Font, FontStyle.Bold);
+        _tips.SetToolTip(save, "Saves the whole month as a Word document (.docx) that FCC Service Builder can open.");
         top.Controls.Add(save);
+        var steps = new Label
+        {
+            Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(12, 0, 8, 8), ForeColor = Color.DimGray,
+            Text = "1. Pick the month and year, then press Start this month.   2. Click a date on the left (or use Next >) and fill in its boxes.   3. Press Save Word sheet.",
+        };
 
         // ---- left: the services of the month
         var left = new TableLayoutPanel { Dock = DockStyle.Left, Width = 300, ColumnCount = 1, RowCount = 3, Padding = new Padding(8, 0, 0, 8) };
@@ -68,8 +80,12 @@ public sealed class MainForm : Form
         left.Controls.Add(new Label { Text = "Services this month:", AutoSize = true }, 0, 0);
         left.Controls.Add(_list, 0, 1);
         var leftButtons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
-        leftButtons.Controls.Add(Button("Add a date...", (_, _) => AddDate()));
-        leftButtons.Controls.Add(Button("Remove date", (_, _) => RemoveDate()));
+        var addDate = Button("Add a date...", (_, _) => AddDate());
+        _tips.SetToolTip(addDate, "Add an extra service on any date, for example a Thanksgiving Eve service.");
+        leftButtons.Controls.Add(addDate);
+        var removeDate = Button("Remove date", (_, _) => RemoveDate());
+        _tips.SetToolTip(removeDate, "Take the selected date off the sheet, for example a Sunday with no service.");
+        leftButtons.Controls.Add(removeDate);
         left.Controls.Add(leftButtons, 0, 2);
         _list.SelectedIndexChanged += (_, _) => { if (!_loading) ShowSelected(); };
 
@@ -79,26 +95,27 @@ public sealed class MainForm : Form
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         void Row(Control label, Control field)
         {
-            grid.RowCount++;
-            grid.Controls.Add(label);
-            grid.Controls.Add(field);
+            int r = grid.RowCount++;
+            grid.Controls.Add(label, 0, r);
+            grid.Controls.Add(field, 1, r);
         }
         void Hint(string text)
         {
-            grid.RowCount++;
-            grid.Controls.Add(new Label());
-            grid.Controls.Add(new Label { Text = text, AutoSize = true, ForeColor = Color.DimGray, Font = new Font("Segoe UI", 9.5f), Margin = new Padding(3, 0, 3, 8) });
+            int r = grid.RowCount++;
+            grid.Controls.Add(HintLabel(text), 1, r);
         }
-        grid.RowCount++;
-        grid.Controls.Add(_heading);
+        grid.Controls.Add(_heading, 0, grid.RowCount++);
         grid.SetColumnSpan(_heading, 2);
         Row(FieldLabel("Note after the date:"), _note);
-        Hint("Optional, e.g. Baptism Sunday, 6pm service. Special days are filled in for you.");
+        Hint("Optional. Words printed after the date, like Baptism Sunday or 6pm service. Easter, Christmas Eve and the other special days are already filled in.");
         Row(FieldLabel("Sermon:"), _sermon);
         Row(FieldLabel("Scripture:"), _scripture);
+        Hint("For example: Matthew 25:31-46");
         Row(_adventLabel, _advent);
+        _adventHint.Text = "For example: Hope:  Silent Night #145 verse 1";
+        grid.Controls.Add(_adventHint, 1, grid.RowCount++);
         Row(FieldLabel("Praise:"), _praise);
-        Hint("Songs: title, then # and the hymn number if it has one, e.g. Crown Him With Many Crowns #234");
+        Hint("For each song type the title, then # and the hymn number if it has one, e.g. Crown Him With Many Crowns #234. Leave a box blank if the song is not picked yet.");
         Row(FieldLabel("Prayer:"), _prayer);
         Row(FieldLabel("Communion:"), _communion);
         Row(FieldLabel("Invitation:"), _invitation);
@@ -107,14 +124,17 @@ public sealed class MainForm : Form
         var paste = Button("Paste Call to Worship", (_, _) => PasteCtw());
         paste.Font = new Font(Font, FontStyle.Bold);
         ctwButtons.Controls.Add(paste);
-        ctwButtons.Controls.Add(Button("Clear", (_, _) => { _ctw.Clear(); _ctw.Focus(); }));
+        _tips.SetToolTip(paste, "Copy the Call to Worship in Word or an email (select it, then Ctrl+C), then press this. Each speaker gets its own line.");
+        var clear = Button("Clear", (_, _) => { _ctw.Clear(); _ctw.Focus(); });
+        _tips.SetToolTip(clear, "Empty the Call to Worship box for this service.");
+        ctwButtons.Controls.Add(clear);
         ctwButtons.Controls.Add(Button("Add Leader line", (_, _) => AddSpeaker("Leader")));
         ctwButtons.Controls.Add(Button("Add People line", (_, _) => AddSpeaker("People")));
-                ctwButtons.Controls.Add(new Label { Text = "Paste it from Word or an email, or type it. Each speaker starts with Leader:, People: or All:", AutoSize = true, ForeColor = Color.DimGray, Font = new Font("Segoe UI", 9.5f), Margin = new Padding(8, 10, 3, 0) });
         Row(FieldLabel("Call to Worship:"), ctwButtons);
         Row(new Label(), _ctw);
+        Hint("Paste it with the button above, or type it in the box. Start each speaker's part with Leader:, People: or All:");
         Row(FieldLabel("Other lines:"), _other);
-        Hint("Optional. Anything else for this service, one item per line, e.g. Camp Daily Statement: ...");
+        Hint("Optional. Anything else to print for this service, one item per line, e.g. Camp Daily Statement: ... or, on Christmas Eve, the songs for each part of the story.");
         _editor.Controls.Add(grid);
 
         // ---- bottom: closing song and stepping
@@ -124,7 +144,10 @@ public sealed class MainForm : Form
         bottom.Controls.Add(Button("< Previous", (_, _) => Step(-1)));
         bottom.Controls.Add(Button("Next >", (_, _) => Step(+1)));
         bottom.Controls.Add(_position);
-        bottom.Controls.Add(new Label { Text = "Closing song for the month:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(20, 0, 3, 0) });
+        var closingLabel = new Label { Text = "Closing song for the month (optional):", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(20, 0, 3, 0) };
+        _tips.SetToolTip(closingLabel, "Sung at the end of every service this month. Leave it blank to keep the usual closing song.");
+        _tips.SetToolTip(_closing, "Sung at the end of every service this month. Leave it blank to keep the usual closing song.");
+        bottom.Controls.Add(closingLabel);
         _closing.Dock = DockStyle.Fill;
         _closing.Margin = new Padding(3, 8, 3, 3);
         bottom.Controls.Add(_closing);
@@ -133,6 +156,9 @@ public sealed class MainForm : Form
         Controls.Add(_editor);
         Controls.Add(left);
         Controls.Add(bottom);
+        Controls.Add(steps);
+        Resize += (_, _) => steps.MaximumSize = new Size(Math.Max(200, ClientSize.Width - 20), 0);
+        steps.MaximumSize = new Size(Math.Max(200, ClientSize.Width - 20), 0);
         Controls.Add(top);
 
         foreach (var tb in new[] { _note, _sermon, _scripture, _advent, _praise, _prayer, _communion, _invitation, _children, _other, _ctw })
@@ -162,6 +188,9 @@ public sealed class MainForm : Form
 
     private static Label FieldLabel(string text) =>
         new() { Text = text, AutoSize = true, Anchor = AnchorStyles.Left | AnchorStyles.Top, Margin = new Padding(3, 6, 10, 3) };
+
+    private static Label HintLabel(string text) =>
+        new() { Text = text, AutoSize = true, ForeColor = Color.DimGray, Font = new Font("Segoe UI", 9.5f), Margin = new Padding(3, 0, 3, 8) };
 
     private static Button Button(string text, EventHandler click)
     {
@@ -206,9 +235,9 @@ public sealed class MainForm : Form
         _loading = false;
 
         bool candle = _current != null && (ChurchCalendar.HasAdventCandle(s.Date) || s.AdventCandle.Length > 0);
-        _adventLabel.Visible = _advent.Visible = candle;
+        _adventLabel.Visible = _advent.Visible = _adventHint.Visible = candle;
         _editor.Enabled = _current != null;
-        _heading.Text = _current == null ? "No services. Pick a month and press Start this month." : s.Heading;
+        _heading.Text = _current == null ? "No services yet. Pick the month and year at the top, then press Start this month." : s.Heading;
         _position.Text = _current == null ? "" : $"Service {i + 1} of {_plan.Services.Count}";
         _editor.AutoScrollPosition = new Point(0, 0);
         if (_current != null) ActiveControl = _sermon;
@@ -248,7 +277,7 @@ public sealed class MainForm : Form
         if (i < 0) return;
         if (i >= _plan.Services.Count)
         {
-            if (MessageBox.Show(this, "That was the last service of the month. Save the Word sheet now?", Text,
+            if (MessageBox.Show(this, "That was the last service of the month.\n\nSave the Word sheet now?", Text,
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 SaveSheet();
             return;
@@ -275,7 +304,7 @@ public sealed class MainForm : Form
         var cleaned = string.Join(Environment.NewLine, lines);
         if (_ctw.Text.Trim().Length > 0)
         {
-            var r = MessageBox.Show(this, "There is already a Call to Worship here.\n\nYes = replace it\nNo = add the pasted text at the end",
+            var r = MessageBox.Show(this, "There is already a Call to Worship for this service.\n\nYes = replace it with the pasted text\nNo = add the pasted text at the end\nCancel = leave it as it is",
                 Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
             if (r == DialogResult.Cancel) return;
             if (r == DialogResult.No) cleaned = _ctw.Text.TrimEnd() + Environment.NewLine + cleaned;
@@ -421,7 +450,7 @@ public sealed class MainForm : Form
             if (empty.Count > 0) missing.Add($"{s.Date.ToString("MMM d", ServiceEntry.Us)}: {string.Join(", ", empty)}");
         }
         if (missing.Count > 0 &&
-            MessageBox.Show(this, "These are still blank (fine if they are not known yet):\n\n" + string.Join("\n", missing.Take(15)) +
+            MessageBox.Show(this, "These boxes are still blank. That is fine if they are not decided yet; you can open the sheet later and fill them in.\n\n" + string.Join("\n", missing.Take(15)) +
                 (missing.Count > 15 ? "\n..." : "") + "\n\nSave anyway?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             return false;
 
