@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ServiceBuilder</RootNamespace>
+    <AssemblyName>ServiceBuilder</AssemblyName>
+    <Product>FCC Service Builder</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ServiceBuilder.Core\ServiceBuilder.Core.csproj" />
+  </ItemGroup>
+</Project>

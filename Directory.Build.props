@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Version>0.1.0</Version>
+    <!-- This PC has only the .NET 9 desktop runtime; let net8 builds and test hosts run on it. -->
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+</Project>

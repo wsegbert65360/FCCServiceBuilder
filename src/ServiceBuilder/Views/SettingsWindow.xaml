@@ -1,0 +1,143 @@
+<Window x:Class="ServiceBuilder.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:ServiceBuilder.ViewModels"
+        Title="FCC Service Builder - Settings" Height="720" Width="1000" MinHeight="560" MinWidth="820"
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="16">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TabControl Grid.Row="0">
+            <!-- Folders -->
+            <TabItem Header="Folders">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="250"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="FCC Sync Folder" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SyncRoot, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+                            <Button Grid.Row="0" Grid.Column="2" Content="Browse..." Command="{Binding BrowseSyncRootCommand}"/>
+
+                            <TextBlock Grid.Row="1" Text="Lyrics (Church lyrics)" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding LyricsFolder, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+                            <Button Grid.Row="1" Grid.Column="2" Content="Browse..." Command="{Binding BrowseLyricsCommand}"/>
+
+                            <TextBlock Grid.Row="2" Text="Call to Worship pictures" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CallToWorshipFolder, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+                            <Button Grid.Row="2" Grid.Column="2" Content="Browse..." Command="{Binding BrowseCtwCommand}"/>
+
+                            <TextBlock Grid.Row="3" Text="Service Order (playlists)" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding ServiceOrderFolder, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+                            <Button Grid.Row="3" Grid.Column="2" Content="Browse..." Command="{Binding BrowseOrderCommand}"/>
+
+                            <TextBlock Grid.Row="4" Text="Music for beginning of church" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding BeginningMusicFolder, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+                            <Button Grid.Row="4" Grid.Column="2" Content="Browse..." Command="{Binding BrowseBeginningCommand}"/>
+                        </Grid>
+
+                        <Separator Margin="0,14"/>
+                        <CheckBox Content="Also look in the choir songs folder when matching songs" IsChecked="{Binding IncludeChoirFolder}"/>
+                        <CheckBox Content="Also look in the FCC Music Library (audio files)" IsChecked="{Binding IncludeMusicLibraryAudio}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <TextBlock Text="Usual volume for added items" VerticalAlignment="Center" Width="250"/>
+                            <Slider Minimum="0" Maximum="100" Width="220" Value="{Binding DefaultVolumePercent}" VerticalAlignment="Center"
+                                    TickFrequency="5" IsSnapToTickEnabled="True"/>
+                            <TextBlock Text="{Binding DefaultVolumeText}" Width="60" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Template -->
+            <TabItem Header="Order of service">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="400"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <DockPanel Margin="0,0,8,0">
+                        <WrapPanel DockPanel.Dock="Bottom">
+                            <Button Content="Add" Command="{Binding AddSlotCommand}"/>
+                            <Button Content="Remove" Command="{Binding RemoveSlotCommand}"/>
+                            <Button Content="Up" Command="{Binding MoveSlotUpCommand}"/>
+                            <Button Content="Down" Command="{Binding MoveSlotDownCommand}"/>
+                        </WrapPanel>
+                        <ListBox ItemsSource="{Binding Slots}" SelectedItem="{Binding SelectedSlot, Mode=TwoWay}" DisplayMemberPath="Summary"/>
+                    </DockPanel>
+
+                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel DataContext="{Binding SelectedSlot}" Margin="4">
+                            <TextBlock Text="Name" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,10"/>
+
+                            <TextBlock Text="What goes here" FontWeight="SemiBold"/>
+                            <ComboBox ItemsSource="{x:Static vm:SlotViewModel.Kinds}" DisplayMemberPath="Text" SelectedValuePath="Kind"
+                                      SelectedValue="{Binding Kind, Mode=TwoWay}" Margin="0,2,0,10"/>
+
+                            <StackPanel Visibility="{Binding UsesRole, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="Which line of the sheet" FontWeight="SemiBold"/>
+                                <ComboBox ItemsSource="{x:Static vm:SlotViewModel.Roles}" SelectedItem="{Binding Role, Mode=TwoWay}" Margin="0,2,0,10"/>
+                            </StackPanel>
+
+                            <StackPanel Visibility="{Binding UsesFile, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="File to use (for a song from the sheet: used when the sheet has none)" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <DockPanel Margin="0,2,0,10">
+                                    <Button DockPanel.Dock="Right" Content="Browse..." Command="{Binding DataContext.BrowseFixedFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <TextBox Text="{Binding FixedFile, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DockPanel>
+                            </StackPanel>
+
+                            <StackPanel Visibility="{Binding IsFixed, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="Christmas-season file (first Sunday of Advent to December 25) - leave empty for none" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <DockPanel Margin="0,2,0,10">
+                                    <Button DockPanel.Dock="Right" Content="Clear" Command="{Binding DataContext.ClearSeasonalFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <Button DockPanel.Dock="Right" Content="Browse..." Command="{Binding DataContext.BrowseSeasonalFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <TextBox Text="{Binding SeasonalFile, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DockPanel>
+                            </StackPanel>
+
+                            <TextBlock Text="Volume" FontWeight="SemiBold"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                                <Slider Minimum="0" Maximum="100" Width="240" Value="{Binding VolumePercent}" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding VolumeText}" Width="60" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <CheckBox Content="Optional (it is fine to leave this out when nothing is chosen)" IsChecked="{Binding Optional}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- Tools -->
+            <TabItem Header="Tools">
+                <StackPanel Margin="12">
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+                               Text="Copy the usual files (Lord's Prayer, Doxology and so on) from Church Display's own settings. Church Display is only read, never changed. The result appears in the Order of service tab; press Save to keep it."/>
+                    <Button Content="Import from Church Display" Command="{Binding ImportCommand}" HorizontalAlignment="Left"/>
+                    <Separator Margin="0,14"/>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+                               Text="Read the playlists already saved in the Service Order folder, so the song picker can say when a song was last used. You only need to do this once."/>
+                    <Button Content="Learn from old playlists" Command="{Binding LearnCommand}" HorizontalAlignment="Left"/>
+                    <TextBlock Text="{Binding ToolsMessage}" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="Save" IsDefault="True" Style="{StaticResource PrimaryButton}" MinWidth="110" Click="Save_Click"/>
+            <Button Content="Cancel" IsCancel="True" MinWidth="90"/>
+        </StackPanel>
+    </Grid>
+</Window>

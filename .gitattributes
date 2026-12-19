@@ -1,0 +1,5 @@
+*.docx binary
+*.jpg binary
+*.png binary
+*.bat text eol=crlf
+*.iss text eol=crlf

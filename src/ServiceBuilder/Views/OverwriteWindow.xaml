@@ -1,0 +1,13 @@
+<Window x:Class="ServiceBuilder.Views.OverwriteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FCC Service Builder - Playlist already exists" SizeToContent="Height" Width="620"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" FontFamily="Segoe UI" FontSize="16">
+    <StackPanel Margin="16">
+        <TextBlock x:Name="Message" TextWrapping="Wrap" Margin="0,0,0,12"/>
+        <TextBlock Text="Your choice is used for every playlist in this save that already exists." Foreground="#555" TextWrapping="Wrap" Margin="0,0,0,12"/>
+        <Button Content="Overwrite - replace the old playlist" Click="Overwrite_Click" HorizontalContentAlignment="Left"/>
+        <Button Content="Keep both - save the new one next to it as (2)" Click="Keep_Click" HorizontalContentAlignment="Left"/>
+        <Button Content="Skip - leave the old playlist as it is" Click="Skip_Click" HorizontalContentAlignment="Left" IsCancel="True"/>
+    </StackPanel>
+</Window>

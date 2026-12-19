@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Logic with no windows: sheet parsing, library matching, memory, Call to Worship drawing, playlist writing.
+       UseWPF is on only for the WPF imaging classes used to draw the Call to Worship JPEG. -->
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ServiceBuilder.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Window x:Class="ServiceBuilder.Views.CtwPreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FCC Service Builder - Call to Worship" Height="640" Width="1100"
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="16" Background="Black">
+    <Grid>
+        <Image x:Name="Picture" Stretch="Uniform"/>
+        <Button Content="Close" IsCancel="True" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" MinWidth="90"/>
+    </Grid>
+</Window>
