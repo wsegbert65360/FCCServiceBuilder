@@ -173,9 +173,58 @@
                             ToolTip="Add any picture, video or song. It goes after the selected row."/>
                 </StackPanel>
 
-                <Grid Grid.Row="3" Margin="0,6,0,0" MaxHeight="170">
+                <Grid Grid.Row="3" Margin="0,6,0,0" MaxHeight="260">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                    <Border BorderBrush="{StaticResource SoftBorderBrush}" BorderThickness="1" Padding="8"
+                    <!-- This Sunday as written on the sheet, to check the songs against -->
+                    <Border Grid.Column="0" BorderBrush="{StaticResource SoftBorderBrush}" BorderThickness="1" Padding="8" Background="White">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="On the sheet" FontWeight="SemiBold" Margin="0,0,0,4"
+                                       ToolTip="This Sunday exactly as written on the service sheet. Lines in orange were not used by the builder."/>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <ItemsControl ItemsSource="{Binding SheetLines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,1">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsHeading}" Value="True">
+                                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsUnusual}" Value="True">
+                                                                    <Setter Property="Foreground" Value="#B45F06"/>
+                                                                    <Setter Property="FontStyle" Value="Italic"/>
+                                                                    <Setter Property="ToolTip" Value="Not used by the builder. Please read it in case it matters."/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <StackPanel Margin="0,8,0,0" Visibility="{Binding HasSheetNotes, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="Elsewhere on the sheet" FontWeight="SemiBold" Foreground="#B45F06"/>
+                                        <ItemsControl ItemsSource="{Binding SheetNotes}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,1" Foreground="#B45F06" FontStyle="Italic"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" BorderBrush="{StaticResource SoftBorderBrush}" BorderThickness="1" Padding="8"
                             Visibility="{Binding HasMessages, Converter={StaticResource BoolToVisibility}}">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Top" Text="Things to know about this Sunday" FontWeight="SemiBold" Margin="0,0,0,4"/>
@@ -183,14 +232,13 @@
                                 <ItemsControl ItemsSource="{Binding Messages}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <TextBlock TextWrapping="Wrap" Margin="0,2" Text="{Binding StringFormat=â€¢ {0}}"/>
+                                            <TextBlock TextWrapping="Wrap" Margin="0,2" Text="{Binding StringFormat=• {0}}"/>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </ScrollViewer>
                         </DockPanel>
                     </Border>
-
                 </Grid>
             </Grid>
 

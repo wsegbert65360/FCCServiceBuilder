@@ -106,6 +106,7 @@ public static class SheetParser
             }
             else if (cur != null) cur.Lines.Add(line);
             else if (sheet.Title == null) sheet.Title = line;
+            else sheet.Notes.Add(line);
         }
 
         if (blocks.Count == 0)
@@ -131,7 +132,8 @@ public static class SheetParser
             prevMonth = date.Value.Month;
             prevYear = date.Value.Year;
 
-            var svc = new ServiceDay { Date = date.Value, DateHeading = b.Heading };
+            var svc = new ServiceDay { Date = date.Value, DateHeading = b.Heading, SheetNotes = sheet.Notes };
+            svc.SheetLines.Add(b.Heading);
             svc.Warnings.AddRange(dateWarnings);
             if (date.Value.DayOfWeek != DayOfWeek.Sunday)
                 svc.Warnings.Add($"{date.Value:MMMM d, yyyy} is a {date.Value.DayOfWeek}, not a Sunday.");
@@ -239,6 +241,8 @@ public static class SheetParser
         foreach (var line in block.Lines)
         {
             var c = Classify(line);
+            bool partOfCtw = c.Kind is Kind.Speaker or Kind.CallToWorship || (c.Kind == Kind.None && ctwActive && pending == null);
+            if (!partOfCtw) svc.SheetLines.Add(line);
 
             if (pending is { } p)
             {

@@ -25,6 +25,46 @@ public class SheetParserTests
         Assert.All(sheet.Services, s => Assert.Empty(s.Warnings));
     }
 
+    [Fact]
+    public void January3_SheetLinesAreTheServiceAsWrittenWithoutTheCallToWorship()
+    {
+        var jan3 = On(Load("January 2027.docx"), 2027, 1, 3);
+        Assert.Equal(new[]
+        {
+            "January 3, 2027",
+            "Sermon: Kindness: Show Kindness",
+            "Scripture: Matthew 25:31-46",
+            "Praise: Crown Him With Many Crowns #234",
+            "Prayer: Help Us Accept Each Other #487",
+            "Communion: Here at Thy Table, Lord #384",
+            "Invitation: Take My Life and Let It Be #609",
+            "Children Sermon: Jesus Glasses",
+        }, jan3.SheetLines);
+    }
+
+    [Fact]
+    public void SheetLines_KeepUnusualLinesAndNotesBeforeTheFirstDate()
+    {
+        var sheet = SheetParser.ParseParagraphs(new[]
+        {
+            "January 2027 worksheet",
+            "Please call me if anything looks wrong - Linda",
+            "January 3, 2027",
+            "Sermon: Kindness",
+            "Praise: Crown Him With Many Crowns #234",
+            "Special Note: no choir this week",
+            "Call to Worship:",
+            "Leader: Come.",
+            "People: We come.",
+        });
+        Assert.Equal(new[] { "Please call me if anything looks wrong - Linda" }, sheet.Notes);
+        var svc = sheet.Services.Single();
+        Assert.Equal(sheet.Notes, svc.SheetNotes);
+        Assert.Contains("Special Note: no choir this week", svc.SheetLines);
+        Assert.Contains("Special Note: no choir this week", svc.IgnoredLines);
+        Assert.DoesNotContain(svc.SheetLines, l => l.StartsWith("Leader") || l.StartsWith("People") || l.StartsWith("Call to"));
+    }
+
     [Theory]
     [InlineData(3, "Crown Him With Many Crowns", 234, "Help Us Accept Each Other", 487, "Here at Thy Table, Lord", 384, "Take My Life and Let It Be", 609)]
     [InlineData(10, "Joyful Joyful We Adore Thee", 2, "I Am Thine O Lord", 601, "Bread of the World In Mercy Broken", 387, "10,000 Reasons", null)]

@@ -57,6 +57,14 @@ public sealed class ServiceDay
     /// <summary>Labelled lines the parser did not recognise, kept so nothing is silently dropped.</summary>
     public List<string> IgnoredLines { get; } = new();
 
+    /// <summary>The lines of this service exactly as written on the sheet (date, sermon, scripture, songs and
+    /// anything else), in sheet order, without the Call to Worship reading. For checking against at a glance.</summary>
+    public List<string> SheetLines { get; } = new();
+
+    /// <summary>Lines on the sheet outside any service (for example a note from whoever wrote the sheet).
+    /// The same list for every service of the sheet.</summary>
+    public IReadOnlyList<string> SheetNotes { get; set; } = Array.Empty<string>();
+
     /// <summary>The song for a role, or null.</summary>
     public SongLine? Song(SongRole role) => Songs.FirstOrDefault(s => s.Role == role);
 }
@@ -70,6 +78,9 @@ public sealed class MonthSheet
     public string? SourcePath { get; set; }
 
     public List<ServiceDay> Services { get; } = new();
+
+    /// <summary>Lines before the first date heading other than the title (often a note from the sheet's author).</summary>
+    public List<string> Notes { get; } = new();
 
     /// <summary>Sheet-wide problems (never fatal).</summary>
     public List<string> Warnings { get; } = new();

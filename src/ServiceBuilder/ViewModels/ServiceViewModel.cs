@@ -52,6 +52,21 @@ public sealed class ServiceViewModel : ViewModelBase
     public ObservableCollection<PlanRowViewModel> Rows { get; } = new();
     public ObservableCollection<string> Messages { get; } = new();
 
+    /// <summary>This Sunday's lines as written on the sheet (no Call to Worship), for checking the songs against.
+    /// Lines the builder did not use are marked unusual.</summary>
+    public IReadOnlyList<SheetLineItem> SheetLines => _sheetLines ??= BuildSheetLines();
+    private IReadOnlyList<SheetLineItem>? _sheetLines;
+
+    /// <summary>Lines elsewhere on the sheet, outside any Sunday (often a note from whoever wrote it).</summary>
+    public IReadOnlyList<string> SheetNotes => Day.SheetNotes;
+    public bool HasSheetNotes => Day.SheetNotes.Count > 0;
+
+    private IReadOnlyList<SheetLineItem> BuildSheetLines()
+    {
+        var unusual = new HashSet<string>(Day.IgnoredLines);
+        return Day.SheetLines.Select((l, i) => new SheetLineItem(l, i == 0, i > 0 && unusual.Contains(l))).ToList();
+    }
+
     public ICommand MoveUpCommand { get; }
     public ICommand MoveDownCommand { get; }
     public ICommand AddItemCommand { get; }
@@ -130,6 +145,7 @@ public sealed class ServiceViewModel : ViewModelBase
         foreach (var w in Day.Warnings) Messages.Add(w);
         foreach (var w in Plan.Warnings) Messages.Add(w);
         foreach (var l in Day.IgnoredLines) Messages.Add("Not used from the sheet: " + l);
+        foreach (var l in Day.SheetNotes) Messages.Add("Note on the sheet: " + l);
         foreach (var r in Plan.Rows)
         {
             if (r.Status == RowStatus.NotFound && r.SheetSong != null)
@@ -306,3 +322,9 @@ public sealed class ServiceViewModel : ViewModelBase
         _session.Ui.ShowCtwPreview(image, $"Call to Worship - {DateText}");
     }
 }
+
+/// <summary>One line of a Sunday as written on the sheet.</summary>
+/// <param name="Text">The line exactly as on the sheet.</param>
+/// <param name="IsHeading">The date line.</param>
+/// <param name="IsUnusual">A line the builder did not recognise, worth reading.</param>
+public sealed record SheetLineItem(string Text, bool IsHeading, bool IsUnusual);
